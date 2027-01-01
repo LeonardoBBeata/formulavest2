@@ -128,8 +128,12 @@ app.use(globalLimiter);
 app.use(
   cors({
     origin: (origin, callback) => {
-      const allowedOrigins = [
-        process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://formulavest.onrender.com',
+      const originCandidates = [
+        process.env.APP_URL,
+        process.env.RENDER_EXTERNAL_URL,
+        process.env.RENDER_EXTERNAL_HOSTNAME
+          ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME}`
+          : null,
         'http://localhost:3000',
         'http://127.0.0.1:3000',
         'http://localhost:3001',
@@ -137,6 +141,16 @@ app.use(
         'http://localhost:5500',
         'http://127.0.0.1:5500'
       ];
+      const allowedOrigins = originCandidates
+        .filter(Boolean)
+        .map(value => {
+          try {
+            return new URL(value).origin;
+          } catch (_) {
+            return null;
+          }
+        })
+        .filter(Boolean);
 
       if (!origin || process.env.NODE_ENV !== 'production' || allowedOrigins.includes(origin)) {
         callback(null, true);
