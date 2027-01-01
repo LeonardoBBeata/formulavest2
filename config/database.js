@@ -6,6 +6,9 @@ const { Pool } = require('pg');
 const useSSL =
   process.env.DATABASE_SSL === 'true' ||
   (process.env.NODE_ENV === 'production' && process.env.DATABASE_SSL !== 'false');
+const databaseSslCa = process.env.DATABASE_SSL_CA_BASE64
+  ? Buffer.from(process.env.DATABASE_SSL_CA_BASE64, 'base64').toString('utf8')
+  : process.env.DATABASE_SSL_CA || undefined;
 
 // Support DATABASE_URL or individual PG_* environment variables with sensible defaults for local dev
 const connectionString = process.env.DATABASE_URL || (() => {
@@ -26,6 +29,7 @@ const db = new Pool({
   connectionString,
   ssl: useSSL
     ? {
+        ca: databaseSslCa,
         rejectUnauthorized: true
       }
     : false,

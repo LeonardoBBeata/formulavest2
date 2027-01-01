@@ -7,6 +7,9 @@ const { Pool } = require('pg');
 // Use a direct Supabase connection for migrations. Session advisory locks are
 // not reliable through transaction-mode poolers.
 const connectionString = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL;
+const databaseSslCa = process.env.DATABASE_SSL_CA_BASE64
+  ? Buffer.from(process.env.DATABASE_SSL_CA_BASE64, 'base64').toString('utf8')
+  : process.env.DATABASE_SSL_CA || undefined;
 if (!connectionString) {
   throw new Error('DATABASE_URL ou MIGRATION_DATABASE_URL não definido. Configure uma URL antes de executar migrations.');
 }
@@ -14,7 +17,7 @@ const pool = new Pool({
   connectionString,
   ssl: process.env.DATABASE_SSL === 'true' ||
     (process.env.NODE_ENV === 'production' && process.env.DATABASE_SSL !== 'false')
-    ? { rejectUnauthorized: true }
+    ? { ca: databaseSslCa, rejectUnauthorized: true }
     : false,
   max: 1
 });

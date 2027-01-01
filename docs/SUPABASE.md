@@ -9,7 +9,8 @@ O FormulaVest continua usando o driver pg e as migrations SQL do repositório. O
 3. Copie também a URL Direct connection para MIGRATION_DATABASE_URL. O runner de migrations usa um advisory lock de sessão, por isso precisa da conexão direta.
 4. Troque [YOUR-PASSWORD] pela senha do banco. Se a senha tiver caracteres especiais, use a versão URL-encoded.
 5. Configure DATABASE_SSL=true e DB_POOL_MAX=5.
-6. Guarde as duas URLs como variáveis secretas no host da aplicação. Não as coloque no frontend, em commits ou em logs.
+6. Em Database Settings → SSL Configuration, baixe o root certificate do Supabase. Converta o arquivo para Base64 e salve o resultado como DATABASE_SSL_CA_BASE64 no host da aplicação. Isso permite validar a cadeia TLS sem desativar a verificação do certificado.
+7. Guarde as URLs e o certificado como variáveis no host da aplicação. Não coloque URLs de banco em commits, no frontend ou em logs.
 
 Em desenvolvimento local, você pode deixar DATABASE_URL apontando para o Postgres local. Para aplicar as migrations no Supabase manualmente, defina temporariamente as duas URLs no ambiente e execute:
 
@@ -19,6 +20,14 @@ $env:MIGRATION_DATABASE_URL = "<url direta>"
 $env:DATABASE_SSL = "true"
 npm run db:migrate
 ```
+
+No PowerShell, para produzir o valor de DATABASE_SSL_CA_BASE64 a partir do certificado baixado:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\caminho\para\prod-supabase.cer"))
+```
+
+Cole a saída completa no valor da variável DATABASE_SSL_CA_BASE64 no Render. O mesmo certificado é usado pelo processo da aplicação e pelo runner de migrations.
 
 O comando é idempotente: registra cada arquivo em schema_migrations e pula migrations que já foram aplicadas. O deploy do Render agora solicita as duas URLs como variáveis manuais, em vez de criar um banco próprio.
 
