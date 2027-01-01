@@ -274,7 +274,7 @@ async function chamarIA(prompt, modelos = obterModelos(), options = {}) {
     } catch (err) {
       ultimoErro = err;
       const providerMessage = err.response?.data?.error?.message || '';
-      console.error('ERRO IA:', { model, status: err.response?.status, data: err.response?.data || err.message });
+      console.error('Erro no provedor de IA:', { model, status: err.response?.status || null });
 
       if (/model.*(not found|not available)|unavailable for free|requires credits|payment|not supported/i.test(providerMessage)) {
         continue;

@@ -23,27 +23,33 @@
 
     <div class="card">
 
-      <img id="foto-preview" class="foto" src="default.png">
+      <img id="foto-preview" class="foto" src="default.png" alt="Foto de perfil">
 
-      <input type="file" id="foto-input">
+      <label class="sr-only" for="foto-input">Escolher foto de perfil</label>
+      <input type="file" id="foto-input" accept="image/*">
 
-      <input id="nome" placeholder="Nome">
-      <input id="email" placeholder="Email">
-      <input id="senha-atual" type="password" autocomplete="current-password" placeholder="Senha atual (para email ou senha)">
+      <label class="sr-only" for="nome">Nome</label>
+      <input id="nome" autocomplete="name" placeholder="Nome">
+      <label class="sr-only" for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" placeholder="E-mail">
+      <label class="sr-only" for="senha-atual">Senha atual</label>
+      <input id="senha-atual" type="password" autocomplete="current-password" placeholder="Senha atual (para trocar email ou senha)">
+      <label class="sr-only" for="senha">Nova senha</label>
       <input id="senha" type="password" autocomplete="new-password" placeholder="Nova senha (opcional)">
 
       <div style="margin-top:12px;">
         <a href="/conquistas.html" class="btn btn-secondary">Ver Conquistas</a>
       </div>
 
-      <button id="salvar-btn">Salvar alterações</button>
+      <button id="salvar-btn" type="button">Salvar alterações</button>
 
-      <button id="logout-btn">Sair</button>
+      <button id="logout-btn" type="button">Sair</button>
 
     </div>
 
   </main>
 
+  <script src="feedback.js"></script>
   <script src="perfil.js"></script>
 </body>
 </html>

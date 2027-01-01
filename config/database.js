@@ -17,7 +17,10 @@ const connectionString = process.env.DATABASE_URL || (() => {
   return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}/${database}`;
 })();
 
-const poolMax = Number(process.env.DB_POOL_MAX) || 20;
+// Supabase projects have a finite connection budget; keep a small application
+// pool by default when using its pooler, while preserving local defaults.
+const isSupabase = /supabase\.(co|com)|pooler\.supabase\.com/i.test(connectionString);
+const poolMax = Number(process.env.DB_POOL_MAX) || (isSupabase ? 5 : 20);
 
 const db = new Pool({
   connectionString,

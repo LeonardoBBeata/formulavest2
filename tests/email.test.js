@@ -92,10 +92,7 @@ describe('serviço de email Resend', () => {
     log.mockRestore();
   });
 
-  test.each([
-    ['a entrega falha', { ok: false, reason: 'provider' }],
-    ['o envio é simulado', { ok: true, simulated: true }]
-  ])('recuperação de senha não confirma envio quando %s', async (_cenario, delivery) => {
+  test('recuperação de senha falha e invalida o token quando o provedor falha', async () => {
     const db = {
       query: jest.fn()
         .mockResolvedValueOnce({ rows: [{ id: 1 }] })
@@ -109,7 +106,7 @@ describe('serviço de email Resend', () => {
       bcrypt: require('bcrypt'),
       crypto: require('crypto'),
       db,
-      enviarEmail: jest.fn().mockResolvedValue(delivery),
+      enviarEmail: jest.fn().mockResolvedValue({ ok: false, reason: 'provider' }),
       gerarToken: jest.fn(),
       loginLimiter: (req, res, next) => next(),
       validator: require('validator')
@@ -121,6 +118,65 @@ describe('serviço de email Resend', () => {
 
     expect(response.status).toBe(503);
     expect(response.body.error).toMatch(/Não foi possível enviar/);
+    expect(db.query).toHaveBeenCalledTimes(3);
+    expect(db.query.mock.calls[2][0]).toMatch(/reset_token = NULL, reset_expira = NULL/);
+  });
+
+  test('recuperação com email simulado retorna link apenas no ambiente local', async () => {
+    const db = {
+      query: jest.fn()
+        .mockResolvedValueOnce({ rows: [{ id: 1 }] })
+        .mockResolvedValueOnce({ rows: [] })
+    };
+    const app = express();
+    app.use(express.json());
+    registerAuthRoutes(app, {
+      authLimiter: (req, res, next) => next(),
+      bcrypt: require('bcrypt'),
+      crypto: require('crypto'),
+      db,
+      enviarEmail: jest.fn().mockResolvedValue({ ok: true, simulated: true }),
+      gerarToken: jest.fn(),
+      loginLimiter: (req, res, next) => next(),
+      validator: require('validator')
+    });
+
+    const response = await request(app)
+      .post('/forgot-password')
+      .send({ email: 'aluno@example.test' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.dev_link).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/reset-password\.html\?token=/);
+    expect(db.query).toHaveBeenCalledTimes(2);
+  });
+
+  test('recuperação com email simulado não retorna link em produção', async () => {
+    process.env.NODE_ENV = 'production';
+    const db = {
+      query: jest.fn()
+        .mockResolvedValueOnce({ rows: [{ id: 1 }] })
+        .mockResolvedValueOnce({ rows: [] })
+        .mockResolvedValueOnce({ rows: [] })
+    };
+    const app = express();
+    app.use(express.json());
+    registerAuthRoutes(app, {
+      authLimiter: (req, res, next) => next(),
+      bcrypt: require('bcrypt'),
+      crypto: require('crypto'),
+      db,
+      enviarEmail: jest.fn().mockResolvedValue({ ok: true, simulated: true }),
+      gerarToken: jest.fn(),
+      loginLimiter: (req, res, next) => next(),
+      validator: require('validator')
+    });
+
+    const response = await request(app)
+      .post('/forgot-password')
+      .send({ email: 'aluno@example.test' });
+
+    expect(response.status).toBe(503);
+    expect(response.body.dev_link).toBeUndefined();
     expect(db.query).toHaveBeenCalledTimes(3);
     expect(db.query.mock.calls[2][0]).toMatch(/reset_token = NULL, reset_expira = NULL/);
   });

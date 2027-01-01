@@ -456,7 +456,11 @@ app.post(
         WHERE email=$2
       `, [hashToken(token), email]);
 
-      const resetHost = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'https://formulavest.onrender.com';
+      const resetHost = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || (
+        process.env.NODE_ENV === 'production'
+          ? 'https://formulavest.onrender.com'
+          : `${req.protocol}://${req.get('host')}`
+      );
       const link = `${resetHost.replace(/\/$/, '')}/reset-password.html?token=${token}`;
 
       const delivery = await enviarEmail(
@@ -472,7 +476,7 @@ app.post(
         `
       );
 
-      if (!delivery?.ok || delivery.simulated) {
+      if (!delivery?.ok || (delivery.simulated && process.env.NODE_ENV === 'production')) {
         await db.query(`
           UPDATE usuarios
           SET reset_token = NULL, reset_expira = NULL
@@ -481,6 +485,13 @@ app.post(
         console.warn('Email de recuperação não enviado:', delivery?.reason || 'provider');
         return res.status(503).json({
           error: 'Não foi possível enviar o email de recuperação. Tente novamente mais tarde.'
+        });
+      }
+
+      if (delivery.simulated) {
+        return res.json({
+          message: 'O email está simulado no ambiente local. Use o link abaixo para redefinir a senha.',
+          dev_link: link
         });
       }
 

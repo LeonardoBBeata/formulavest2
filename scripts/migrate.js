@@ -4,13 +4,19 @@ const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
 
-const connectionString = process.env.DATABASE_URL;
+// Use a direct Supabase connection for migrations. Session advisory locks are
+// not reliable through transaction-mode poolers.
+const connectionString = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL;
 if (!connectionString) {
-  throw new Error('DATABASE_URL não definido. Configure-o antes de executar migrations.');
+  throw new Error('DATABASE_URL ou MIGRATION_DATABASE_URL não definido. Configure uma URL antes de executar migrations.');
 }
 const pool = new Pool({
   connectionString,
-  ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : false
+  ssl: process.env.DATABASE_SSL === 'true' ||
+    (process.env.NODE_ENV === 'production' && process.env.DATABASE_SSL !== 'false')
+    ? { rejectUnauthorized: true }
+    : false,
+  max: 1
 });
 
 async function run() {

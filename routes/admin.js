@@ -136,6 +136,32 @@ module.exports = function registerAdminRoutes(app, deps = {}) {
   // admin-check
   app.get('/admin-check', auth, permitir('formulavest_master', 'empresa_admin', 'diretor', 'coordenador'), (_, res) => res.json({ ok: true }));
 
+  app.get('/admin/atividade', auth, permitir('formulavest_master', 'empresa_admin', 'diretor', 'coordenador'), async (req, res) => {
+    try {
+      const where = ['last_active IS NOT NULL'];
+      const params = [];
+      if (req.user.role === 'empresa_admin') {
+        params.push(req.user.empresa_id);
+        where.push(`empresa_id = $${params.length}`);
+      } else if (['diretor', 'coordenador'].includes(req.user.role)) {
+        params.push(req.user.escola_id);
+        where.push(`escola_id = $${params.length}`);
+      }
+      params.push(8);
+      const result = await db.query(`
+        SELECT id, username, role, last_active
+        FROM usuarios
+        WHERE ${where.join(' AND ')}
+        ORDER BY last_active DESC
+        LIMIT $${params.length}
+      `, params);
+      return res.json({ atividade: result.rows });
+    } catch (error) {
+      console.error('Erro ao carregar acessos recentes:', error);
+      return res.status(500).json({ error: 'Não foi possível carregar os acessos recentes.' });
+    }
+  });
+
   // admin/provas with pagination
   app.get('/admin/provas', auth, permitir('formulavest_master', 'empresa_admin', 'diretor', 'coordenador'), async (req, res) => {
     try {

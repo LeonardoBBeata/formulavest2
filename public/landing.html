@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4f8cff">
-  <title>FórmulaVest — Estude com foco</title>
+  <meta name="theme-color" content="#f5f7f5">
+  <title>FórmulaVest — Estude com clareza</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/landing.css">
@@ -13,72 +13,77 @@
   <script src="/pwa.js" defer></script>
   <script src="/landing.js" defer></script>
 </head>
-<body>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-
-  <header class="hero-shell">
-    <nav class="nav-bar">
-      <div class="brand">
-        <img class="brand-mark" src="/logo-mark.svg" alt="" width="40" height="40">
-        <span>FórmulaVest</span>
+<body class="marketing-page">
+  <header class="marketing-header">
+    <nav class="marketing-nav" aria-label="Navegação principal">
+      <a class="marketing-brand" href="/landing.html" aria-label="FórmulaVest, página inicial">
+        <img src="/logo-mark.svg" alt="" width="42" height="42">
+        <span>Fórmula<span>Vest</span></span>
+      </a>
+      <div class="marketing-nav-links">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#plataforma">A plataforma</a>
+        <a class="marketing-login" href="/login.html">Entrar <span aria-hidden="true">↗</span></a>
       </div>
-      <a class="nav-link" href="/login.html">Entrar</a>
     </nav>
-
-    <section class="hero-card landing-hero">
-      <div class="hero-copy">
-        <p class="eyebrow">FórmulaVest</p>
-        <h1>Estude com foco. Avance com confiança.</h1>
-        <p>Simulados, redação e progresso num só lugar, para transformar cada sessão em um passo à frente.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/login.html">Começar a estudar <span aria-hidden="true">↗</span></a>
-          <a class="btn btn-secondary" href="#benefits">Explorar a plataforma</a>
-        </div>
-      </div>
-
-      <div class="hero-panel landing-proof">
-        <div class="panel-top">
-          <span>SEU PRÓXIMO PASSO</span>
-          <strong>25 min</strong>
-        </div>
-        <div class="panel-metrics">
-          <div><strong>Escolha</strong><span>uma matéria para revisar</span></div>
-          <div><strong>Pratique</strong><span>com questões estilo ENEM</span></div>
-          <div><strong>Acompanhe</strong><span>seu ritmo e evolução</span></div>
-        </div>
-      </div>
-    </section>
   </header>
 
-  <main id="benefits" class="features-section">
-    <section class="section-title">
-      <p class="eyebrow">Ferramentas para continuar avançando</p>
-      <h2>Uma rotina de estudo que cabe no seu dia.</h2>
+  <main>
+    <section class="marketing-hero">
+      <div class="marketing-copy">
+        <p class="marketing-eyebrow"><span></span> UMA ROTINA DE ESTUDOS MAIS LEVE</p>
+        <h1>Estude com clareza.<br><em>Evolua com constância.</em></h1>
+        <p class="marketing-lede">Simulados, redação e um plano que ajuda você a seguir em frente — um dia de cada vez.</p>
+        <div class="marketing-actions">
+          <a href="/login.html" class="marketing-primary">Começar a estudar <span aria-hidden="true">↗</span></a>
+          <a href="#como-funciona" class="marketing-secondary">Conhecer a plataforma</a>
+        </div>
+        <div class="marketing-trust"><span class="trust-mark" aria-hidden="true">✦</span><span>Seu progresso no seu ritmo, reunido em um só lugar.</span></div>
+      </div>
+
+      <div class="product-stage" aria-label="Prévia do painel de estudos FórmulaVest">
+        <div class="stage-halo"></div>
+        <div class="product-window">
+          <div class="product-window-head"><div class="window-dots"><i></i><i></i><i></i></div><span>FÓRMULAVEST <b>·</b> SEU PAINEL</span><span class="window-avatar">FV</span></div>
+          <div class="product-window-body">
+            <div class="product-greeting"><span>QUARTA-FEIRA · SUA ROTINA</span><strong>Vamos avançar um pouco hoje.</strong></div>
+            <div class="product-focus"><div><span class="focus-orbit" aria-hidden="true">◷</span><div><small>SESSÃO DE FOCO</small><strong>25<span> min</span></strong></div></div><span class="focus-arrow" aria-hidden="true">↗</span></div>
+            <div class="product-plan-head"><strong>Seu plano de estudos</strong><span>Ver tudo</span></div>
+            <div class="product-task"><span class="task-check">✓</span><span><b>Revisar funções</b><small>Matemática · 20 min</small></span><span class="task-state">FEITO</span></div>
+            <div class="product-task"><span class="task-check task-empty"></span><span><b>Praticar interpretação</b><small>Português · 15 min</small></span><span class="task-state task-next">A SEGUIR</span></div>
+            <div class="product-progress"><div><span>SEU RITMO ESTA SEMANA</span><b>4 de 5 dias</b></div><div class="progress-track"><i></i></div></div>
+          </div>
+        </div>
+        <div class="stage-note"><span class="stage-note-icon">✦</span><span><small>PEQUENOS PASSOS</small><b>Também contam.</b></span></div>
+      </div>
     </section>
 
-    <div class="features-grid">
-      <article class="feature-card">
-        <h3>Estudo com foco</h3>
-        <p>Modo foco de 25 minutos para criar sessões curtas e eficientes.</p>
-      </article>
-      <article class="feature-card">
-        <h3>Metas diárias</h3>
-        <p>Organize sua rotina com objetivos claros e acompanhe sua evolução.</p>
-      </article>
-      <article class="feature-card">
-        <h3>Simulados inteligentes</h3>
-        <p>Pratique com provas e redações em um ambiente preparado para a rotina do estudante.</p>
-      </article>
-      <article class="feature-card">
-        <h3>Experiência de app</h3>
-        <p>Instale na tela inicial e tenha acesso rápido como se fosse um app nativo.</p>
-      </article>
-    </div>
+    <section class="platform-strip" aria-label="Conteúdos disponíveis">
+      <span>PREPARAÇÃO COMPLETA</span><i></i><b>Simulados ENEM</b><i></i><b>Provão Paulista</b><i></i><b>Redação</b><i></i><b>Acompanhamento</b>
+    </section>
+
+    <section id="plataforma" class="platform-section">
+      <div class="platform-heading">
+        <div><p class="marketing-eyebrow">MENOS DISPERSÃO, MAIS CAMINHO</p><h2>Um lugar para estudar<br>com intenção.</h2></div>
+        <p>Planeje o que cabe no seu dia, pratique com propósito e acompanhe o que já conquistou.</p>
+      </div>
+      <div class="platform-grid">
+        <article class="platform-card"><span class="platform-card-number">01</span><div class="platform-symbol symbol-plan" aria-hidden="true">▤</div><h3>Planeje sem complicar</h3><p>Organize tarefas e metas para transformar intenção em rotina possível.</p><a href="/login.html" aria-label="Acessar planejamento">Explorar <span aria-hidden="true">↗</span></a></article>
+        <article class="platform-card platform-card-featured"><span class="platform-card-number">02</span><div class="platform-symbol symbol-practice" aria-hidden="true">◉</div><h3>Pratique do seu jeito</h3><p>Faça simulados, revise conteúdos e resolva provas da sua turma.</p><a href="/login.html" aria-label="Acessar simulados">Explorar <span aria-hidden="true">↗</span></a></article>
+        <article class="platform-card"><span class="platform-card-number">03</span><div class="platform-symbol symbol-progress" aria-hidden="true">↗</div><h3>Veja sua evolução</h3><p>Acompanhe sessões, conquistas e seu progresso por matéria.</p><a href="/login.html" aria-label="Acompanhar progresso">Explorar <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="routine-section">
+      <div class="routine-intro"><p class="marketing-eyebrow">COMECE PELO PRÓXIMO PASSO</p><h2>Não precisa resolver<br>tudo hoje.</h2><p>Uma sessão focada já é um bom começo. O importante é voltar amanhã.</p><a href="/login.html" class="routine-link">Encontrar meu ritmo <span aria-hidden="true">↗</span></a></div>
+      <div class="routine-steps">
+        <article><span>01</span><div><h3>Escolha uma prioridade</h3><p>Defina o que merece sua atenção agora.</p></div></article>
+        <article><span>02</span><div><h3>Faça uma sessão de foco</h3><p>Reserve 25 minutos e avance sem pressa.</p></div></article>
+        <article><span>03</span><div><h3>Reconheça seu progresso</h3><p>Cada sessão concluída aproxima você da sua meta.</p></div></article>
+      </div>
+    </section>
   </main>
 
-  <footer class="footer">
-    <p>FórmulaVest — estudar com propósito, foco e evolução.</p>
-  </footer>
+  <footer class="marketing-footer"><a class="marketing-brand" href="/landing.html"><img src="/logo-mark.svg" alt="" width="34" height="34"><span>Fórmula<span>Vest</span></span></a><p>Estudar com propósito, foco e evolução.</p><a href="/login.html">Acessar plataforma <span aria-hidden="true">↗</span></a></footer>
 </body>
 </html>

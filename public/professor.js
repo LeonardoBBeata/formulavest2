@@ -95,7 +95,7 @@ function preencherQuestaoNoCard(card, questao) {
   card.querySelector('[data-assunto]').value = questao.assunto || '';
   card.querySelector('[data-dificuldade]').value = questao.dificuldade || '';
   card.querySelector('[data-explicacao]').value = questao.explicacao || '';
-  ['A', 'B', 'C', 'D'].forEach((letra) => {
+  ['A', 'B', 'C', 'D', 'E'].forEach((letra) => {
     const input = card.querySelector(`[data-opcao="${letra}"]`);
     if (input) input.value = questao.opcoes?.[letra] || '';
   });
@@ -158,6 +158,7 @@ function criarQuestaoCard(index = 0) {
         <label><span>Alternativa B</span><input data-opcao="B" required /></label>
         <label><span>Alternativa C</span><input data-opcao="C" required /></label>
         <label><span>Alternativa D</span><input data-opcao="D" required /></label>
+        <label><span>Alternativa E</span><input data-opcao="E" required /></label>
       </div>
       <label>
         <span>Resposta correta</span>
@@ -166,6 +167,7 @@ function criarQuestaoCard(index = 0) {
           <option value="B">B</option>
           <option value="C">C</option>
           <option value="D">D</option>
+          <option value="E">E</option>
         </select>
       </label>
     </div>
@@ -249,7 +251,7 @@ function montarQuestaoDoCard(card) {
   const correta = card.querySelector('[data-correta]').value;
   const opcoes = {};
 
-  ['A', 'B', 'C', 'D'].forEach(letra => {
+  ['A', 'B', 'C', 'D', 'E'].forEach(letra => {
     opcoes[letra] = card.querySelector(`[data-opcao="${letra}"]`).value.trim();
   });
 

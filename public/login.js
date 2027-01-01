@@ -3,7 +3,27 @@ const API = window.location.origin;
 let loginEmail = "";
 let loginSenha = "";
 let cadastroEmail = "";
-let tipoLogin = "aluno";
+let loginResendTimer = null;
+
+function iniciarEsperaReenvioLogin() {
+  const button = document.getElementById("reenviar-login-btn");
+  if (!button) return;
+  window.clearInterval(loginResendTimer);
+  let remaining = 30;
+  button.disabled = true;
+  button.textContent = `Reenviar em ${remaining}s`;
+  loginResendTimer = window.setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      window.clearInterval(loginResendTimer);
+      loginResendTimer = null;
+      button.disabled = false;
+      button.textContent = "Reenviar código";
+      return;
+    }
+    button.textContent = `Reenviar em ${remaining}s`;
+  }, 1000);
+}
 
 function isAdminRole(role) {
   return ['formulavest_master', 'empresa_admin', 'diretor', 'coordenador'].includes(role);
@@ -63,6 +83,15 @@ document
   )
   .forEach(btn => {
     btn.onclick = () => {
+      if (btn.classList.contains("voltar-login")) {
+        window.clearInterval(loginResendTimer);
+        loginResendTimer = null;
+        const resendButton = document.getElementById("reenviar-login-btn");
+        if (resendButton) {
+          resendButton.disabled = false;
+          resendButton.textContent = "Reenviar código";
+        }
+      }
       mostrar(
         "login-box"
       );
@@ -73,124 +102,50 @@ document
 // LOGIN PASSO 1
 // ======================
 
-document
-  .getElementById(
-    "login-btn"
-  )
-  .onclick = async () => {
+document.getElementById("login-box").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.getElementById("login-btn");
+  loginEmail = document.getElementById("login-email").value.trim();
+  loginSenha = document.getElementById("login-senha").value;
 
-    tipoLogin =
-      document.querySelector(
-        'input[name="tipo-login"]:checked'
-      ).value;
+  if (!loginEmail || !loginSenha) {
+    alert("Digite seu e-mail e sua senha para continuar.");
+    return;
+  }
 
-    loginEmail =
-      document.getElementById(
-        "login-email"
-      ).value;
-
-    loginSenha =
-      document.getElementById(
-        "login-senha"
-      ).value;
-
-    const res =
-      await fetch(
-        `${API}/login-iniciar`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json"
-          },
-          body:
-            JSON.stringify({
-              email:
-                loginEmail,
-              senha:
-                loginSenha
-            })
-        }
-      );
-
-    let data = {};
-    try {
-      data = await res.json();
-    } catch {
-      data = {};
-    }
+  button.disabled = true;
+  button.textContent = "Verificando...";
+  try {
+    const res = await fetch(`${API}/login-iniciar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: loginEmail, senha: loginSenha })
+    });
+    const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      alert(
-        data.error || "Erro ao fazer login"
-      );
+      alert(data.error || "Não foi possível iniciar a sessão.");
       return;
     }
 
-    // ADM entra direto
-    if (
-      data.adminDirect
-    ) {
-      const res2 =
-        await fetch(
-          `${API}/login-confirmar`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type":
-                "application/json"
-            },
-            body:
-              JSON.stringify({
-                email:
-                  loginEmail,
-                senha:
-                  loginSenha,
-                codigo: ""
-              })
-          }
-        );
-
-      let data2 = {};
-      try {
-        data2 = await res2.json();
-      } catch {
-        data2 = {};
-      }
-
-      if (!res2.ok) {
-        alert(
-          data2.error || "Erro ao confirmar login"
-        );
-        return;
-      }
-
-      localStorage.setItem('auth_session', '1');
-
-      // redirect according to role returned
-      if (data2.role === 'professor') {
-        location.href = '/professor.html';
-      } else if (isAdminRole(data2.role)) {
-        location.href = '/admin.html';
-      } else {
-        location.href = '/index.html';
-      }
-
-      return;
-    }
-
-    // usuário normal
-    mostrar(
-      "codigo-login-box"
-    );
-    const avisoLogin = document.getElementById('codigo-login-aviso');
+    mostrar("codigo-login-box");
+    const avisoLogin = document.getElementById("codigo-login-aviso");
     if (avisoLogin) {
       avisoLogin.textContent = data.dev_codigo
-        ? `Modo temporário: o email está desativado. Seu código de login é ${data.dev_codigo}.`
-        : 'Digite o código enviado para seu email.';
-      avisoLogin.classList.remove('hidden');
+        ? `Modo temporário: o envio de e-mail está desativado. Seu código é ${data.dev_codigo}.`
+        : "Digite o código enviado para seu e-mail.";
+      avisoLogin.classList.remove("hidden");
     }
-  };
+    iniciarEsperaReenvioLogin();
+    document.getElementById("codigo-login").focus();
+  } catch (error) {
+    console.error(error);
+    alert("Não foi possível conectar ao servidor. Tente novamente.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Entrar";
+  }
+});
 
 // ======================
 // LOGIN PASSO 2
@@ -201,87 +156,74 @@ document
     "confirmar-login-btn"
   )
   .onclick = async () => {
-
     const codigo =
       document.getElementById(
         "codigo-login"
       ).value;
-
-    const res =
-      await fetch(
-        `${API}/login-confirmar`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json"
-          },
-          body:
-            JSON.stringify({
-              email:
-                loginEmail,
-              senha:
-                loginSenha,
-              codigo
-            })
-        }
-      );
-
-    let data = {};
-    try {
-      data = await res.json();
-    } catch {
-      data = {};
-    }
-
-    if (!res.ok) {
-      alert(
-        data.error || "Erro ao confirmar login"
-      );
+    const button = document.getElementById("confirmar-login-btn");
+    if (!/^\d{6}$/.test(codigo.trim())) {
+      alert("Digite o código enviado para seu e-mail.");
       return;
     }
 
-      localStorage.setItem('auth_session', '1');
+    button.disabled = true;
+    button.textContent = "Confirmando...";
+    try {
+      const res = await fetch(`${API}/login-confirmar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: loginEmail, senha: loginSenha, codigo })
+      });
+      const data = await res.json().catch(() => ({}));
 
-    // ======================
-    // REDIRECIONAMENTO
-    // ======================
-
-    if (
-      tipoLogin === "admin"
-    ) {
-
-      if (isAdminRole(data.role)) {
-        location.href =
-          "/admin.html";
-      } else {
-        alert(
-          "Sua conta não é administrador."
-        );
-
-        localStorage.removeItem('auth_session');
-
-        mostrar(
-          "login-box"
-        );
+      if (!res.ok) {
+        alert(data.error || "Não foi possível confirmar o login.");
+        return;
       }
 
-    } else {
-
-      if (
-        data.role ===
-        "professor"
-      ) {
-        location.href =
-          "/professor.html";
-
+      localStorage.setItem("auth_session", "1");
+      if (data.role === "professor") {
+        location.href = "/professor.html";
+      } else if (isAdminRole(data.role)) {
+        location.href = "/admin.html";
       } else {
-        location.href =
-          "/index.html";
+        location.href = "/index.html";
       }
-
+    } catch (error) {
+      console.error(error);
+      alert("Não foi possível conectar ao servidor. Tente novamente.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Confirmar";
     }
   };
+
+document.getElementById("reenviar-login-btn").onclick = async () => {
+  const button = document.getElementById("reenviar-login-btn");
+  button.disabled = true;
+  button.textContent = "Enviando...";
+  try {
+    const res = await fetch(`${API}/login-iniciar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: loginEmail, senha: loginSenha })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Não foi possível reenviar o código.");
+
+    const aviso = document.getElementById("codigo-login-aviso");
+    if (aviso) {
+      aviso.textContent = data.dev_codigo
+        ? `Modo temporário: o envio de e-mail está desativado. Seu novo código é ${data.dev_codigo}.`
+        : "Enviamos um novo código para seu e-mail.";
+    }
+    iniciarEsperaReenvioLogin();
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = "Reenviar código";
+    alert(error.message || "Não foi possível reenviar o código.");
+  }
+};
 
 // ======================
 // CADASTRO
@@ -466,37 +408,42 @@ document
     "recuperar-btn"
   )
   .onclick = async () => {
-
     const email =
       document.getElementById(
         "recuperar-email"
       ).value;
-
-    const res =
-      await fetch(
-        `${API}/forgot-password`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json"
-          },
-          body:
-            JSON.stringify({
-              email
-            })
-        }
-      );
-
-    let data = {};
-    try {
-      data = await res.json();
-    } catch {
-      data = {};
+    const button = document.getElementById("recuperar-btn");
+    const aviso = document.getElementById("recuperar-aviso");
+    if (!email.trim()) {
+      alert("Digite o e-mail da sua conta.");
+      return;
     }
 
-    alert(
-      data.message ||
-      data.error || "Erro ao recuperar senha"
-    );
+    button.disabled = true;
+    button.textContent = "Enviando...";
+    try {
+      const res = await fetch(`${API}/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Não foi possível solicitar a redefinição.");
+
+      aviso.replaceChildren();
+      aviso.append(document.createTextNode(data.message || "Se o email existir, enviaremos um link."));
+      if (data.dev_link) {
+        aviso.append(document.createElement("br"));
+        const link = document.createElement("a");
+        link.href = data.dev_link;
+        link.textContent = "Abrir link de redefinição";
+        aviso.append(link);
+      }
+      aviso.classList.remove("hidden");
+    } catch (error) {
+      alert(error.message || "Não foi possível solicitar a redefinição.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Enviar link";
+    }
   };

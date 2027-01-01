@@ -6,50 +6,34 @@
   <title>FórmulaVest</title>
   <link rel="stylesheet" href="login.css">
   <link rel="stylesheet" href="site-theme.css">
+  <script src="feedback.js" defer></script>
   <script src="login.js" defer></script>
 </head>
-<body>
+<body class="auth-page">
+
+<main class="auth-shell">
+<section class="auth-aside">
+  <a class="auth-brand" href="/landing.html"><img src="/logo-mark.svg" alt="" width="46" height="46"><span>FórmulaVest</span></a>
+  <div class="auth-aside-copy">
+    <p class="eyebrow">ESTUDO COM PROPÓSITO</p>
+    <h2>Seu próximo passo<br>começa aqui.</h2>
+    <p>Um espaço para aprender no seu ritmo, praticar com foco e acompanhar o caminho até os seus objetivos.</p>
+  </div>
+  <div class="auth-aside-foot"><span aria-hidden="true">✦</span> Clareza para estudar. Constância para avançar.</div>
+</section>
 
 <div class="container">
 
   <!-- LOGIN -->
-  <div id="login-box" class="card">
+  <form id="login-box" class="card">
     <h1>Entrar</h1>
 
-    <input id="login-email" type="email" autocomplete="email" placeholder="Email">
-    <input id="login-senha" type="password" autocomplete="current-password" placeholder="Senha">
+    <label class="sr-only" for="login-email">E-mail</label>
+    <input id="login-email" type="email" autocomplete="username" placeholder="E-mail" required>
+    <label class="sr-only" for="login-senha">Senha</label>
+    <input id="login-senha" type="password" autocomplete="current-password" placeholder="Senha" required>
 
-    <!-- ESCOLHA TIPO -->
-    <div class="login-tipo">
-      <label>
-        <input
-          type="radio"
-          name="tipo-login"
-          value="aluno"
-          checked
-        >
-        Usuário / Aluno
-      </label>
-
-      <label>
-        <input
-          type="radio"
-          name="tipo-login"
-          value="admin"
-        >
-        Administrador
-      </label>
-      <label>
-        <input
-          type="radio"
-          name="tipo-login"
-          value="professor"
-        >
-        Professor
-      </label>
-    </div>
-
-    <button id="login-btn">
+    <button id="login-btn" type="submit">
       Entrar
     </button>
 
@@ -60,7 +44,7 @@
     <p class="link" id="abrir-recuperar">
       Esqueci minha senha
     </p>
-  </div>
+  </form>
 
 
   <!-- CONFIRMAR LOGIN -->
@@ -73,12 +57,16 @@
       inputmode="numeric"
       autocomplete="one-time-code"
       maxlength="6"
+      pattern="[0-9]{6}"
+      aria-label="Código de seis dígitos recebido por email"
       placeholder="Código recebido"
     >
 
-    <button id="confirmar-login-btn">
+    <button id="confirmar-login-btn" type="button">
       Confirmar
     </button>
+    <button id="reenviar-login-btn" type="button" class="ghost-btn">Reenviar código</button>
+    <button type="button" class="link voltar-login">Voltar e corrigir o e-mail</button>
   </div>
 
 
@@ -142,12 +130,17 @@
 
     <input
       id="recuperar-email"
+      type="email"
+      autocomplete="email"
+      required
       placeholder="Seu email"
     >
 
-    <button id="recuperar-btn">
+    <button id="recuperar-btn" type="button">
       Enviar link
     </button>
+
+    <div id="recuperar-aviso" class="codigo-aviso hidden" role="status" aria-live="polite"></div>
 
     <p class="link voltar-login">
       Voltar
@@ -155,6 +148,7 @@
   </div>
 
 </div>
+</main>
 
 </body>
 </html>

@@ -48,7 +48,7 @@ function carregarArrayLocalStorage(chave) {
 let metas = carregarArrayLocalStorage("metas");
 let planoDia = carregarArrayLocalStorage("planoDia");
 let notificacoesAtivas = localStorage.getItem("notificacoesAtivas") === "true";
-let temaAtual = localStorage.getItem("theme") || "dark";
+let temaAtual = localStorage.getItem("theme") || "light";
 let escalaFonte = localStorage.getItem("fontScale") || "normal";
 let movimentoReduzido = localStorage.getItem("reduceMotion") === "true";
 let menuLateralEncolhido = localStorage.getItem("sidebarCollapsed") === "true";
@@ -1547,7 +1547,7 @@ function concluirModoFoco() {
 }
 
 function alternarTema() {
-  const temaVisivel = document.body.classList.contains("light-theme") ? "light" : "dark";
+  const temaVisivel = document.body.classList.contains("dark-theme") ? "dark" : "light";
   definirTema(temaVisivel === "dark" ? "light" : "dark");
 }
 
@@ -1557,6 +1557,7 @@ function aplicarTema(theme) {
   const temaAplicado = temaPreferencia === "system" ? (prefereClaro ? "light" : "dark") : temaPreferencia;
   temaAtual = temaPreferencia;
   document.body.classList.toggle("light-theme", temaAplicado === "light");
+  document.body.classList.toggle("dark-theme", temaAplicado === "dark");
   document.documentElement.style.colorScheme = temaAplicado;
   const button = el("theme-toggle");
   if (button) {

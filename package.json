@@ -6,6 +6,7 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "lint": "node scripts/check-js.js",
+    "check:ui": "node scripts/check-ui.js",
     "db:migrate": "node scripts/migrate.js",
     "db:backup": "node scripts/backup-db.js",
     "db:backup:schedule": "powershell -ExecutionPolicy Bypass -File scripts/schedule-daily-backup.ps1",
@@ -17,6 +18,7 @@
   "dependencies": {
     "axios": "^1.11.0",
     "bcrypt": "^6.0.0",
+    "chart.js": "4.4.7",
     "compression": "^1.8.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -41,6 +43,12 @@
     "pino": "^8.20.0",
     "pino-pretty": "^9.2.0",
     "supertest": "^7.1.4"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "^11.1.1"
+    }
   },
   "jest": {
     "testEnvironment": "node",

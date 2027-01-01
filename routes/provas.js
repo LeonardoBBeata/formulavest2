@@ -514,9 +514,6 @@ app.post("/gerar-prova", auth, aiLimiter, async (req, res) => {
 
     const qtd = quantidade;
 
-    console.log("GERANDO PROVA...");
-    console.log({ curso, faculdade, quantidade: qtd });
-
     const prompt = `
 Crie ${qtd} questões estilo ENEM para:
 
@@ -546,9 +543,6 @@ RETORNE SOMENTE JSON VÁLIDO:
 
     const json =
       extrairJSONSeguro(resposta);
-
-    console.log("JSON EXTRAÍDO:");
-    console.log(json);
 
     if (!json || !Array.isArray(json.questoes) || json.questoes.length === 0) {
       return res.status(500).json({
@@ -624,7 +618,8 @@ RETORNE SOMENTE JSON VALIDO:
       "A": "",
       "B": "",
       "C": "",
-      "D": ""
+      "D": "",
+      "E": ""
     },
     "correta": "A"
   }
@@ -640,7 +635,7 @@ RETORNE SOMENTE JSON VALIDO:
 
     const opcoes = json.questao.opcoes || {};
     const correta = String(json.questao.correta || '').toUpperCase();
-    const validOptions = ['A', 'B', 'C', 'D'];
+    const validOptions = ['A', 'B', 'C', 'D', 'E'];
 
     if (!validOptions.includes(correta) || !validOptions.every((letra) => typeof opcoes[letra] === 'string')) {
       return res.status(500).json({ error: 'IA retornou opções inválidas' });
@@ -656,7 +651,8 @@ RETORNE SOMENTE JSON VALIDO:
         A: String(opcoes.A || '').trim(),
         B: String(opcoes.B || '').trim(),
         C: String(opcoes.C || '').trim(),
-        D: String(opcoes.D || '').trim()
+        D: String(opcoes.D || '').trim(),
+        E: String(opcoes.E || '').trim()
       },
       correta
     };
@@ -716,7 +712,8 @@ RETORNE SOMENTE JSON VALIDO:
         "A": "",
         "B": "",
         "C": "",
-        "D": ""
+      "D": "",
+      "E": ""
       },
       "correta": "A"
     }
@@ -736,7 +733,7 @@ ${texto.slice(0, 40000)}
       return res.status(500).json({ error: 'IA retornou formato inválido' });
     }
 
-    const validOptions = ['A', 'B', 'C', 'D'];
+    const validOptions = ['A', 'B', 'C', 'D', 'E'];
     const questoes = json.questoes.map((q) => {
       const opcoes = q.opcoes || {};
       const correta = String(q.correta || '').toUpperCase();
@@ -750,7 +747,8 @@ ${texto.slice(0, 40000)}
           A: String(opcoes.A || '').trim(),
           B: String(opcoes.B || '').trim(),
           C: String(opcoes.C || '').trim(),
-          D: String(opcoes.D || '').trim()
+          D: String(opcoes.D || '').trim(),
+          E: String(opcoes.E || '').trim()
         },
         correta
       };

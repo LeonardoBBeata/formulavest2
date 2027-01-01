@@ -7,6 +7,7 @@ if (localStorage.getItem('auth_session') !== '1') {
 const state = {
   me: null,
   usuarios: [],
+  atividade: [],
   provas: [],
   escolas: [],
   empresas: [],
@@ -358,6 +359,35 @@ async function carregarStats() {
   renderRankingBars(data);
 }
 
+function renderAtividadeRecente() {
+  const container = el('admin-recent-activity');
+  if (!container) return;
+  if (!state.atividade.length) {
+    container.innerHTML = '<div class="empty-state">Ainda não há atividade recente registrada.</div>';
+    return;
+  }
+
+  const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' });
+  container.innerHTML = state.atividade.map((item) => {
+    const date = new Date(item.last_active);
+    const validDate = !Number.isNaN(date.getTime());
+    const when = validDate ? dateFormat.format(date) : 'Data indisponível';
+    const iso = validDate ? date.toISOString() : '';
+    return `<div class="activity-row"><div><strong>${escapeHtml(item.username || 'Usuário')}</strong><small>${escapeHtml(formatRole(item.role))}</small></div><time datetime="${escapeHtml(iso)}">${escapeHtml(when)}</time></div>`;
+  }).join('');
+}
+
+async function carregarAtividadeRecente() {
+  try {
+    const data = await request('/admin/atividade');
+    state.atividade = data.atividade || [];
+  } catch (error) {
+    console.error('Não foi possível carregar a atividade recente:', error);
+    state.atividade = [];
+  }
+  renderAtividadeRecente();
+}
+
 function buildUsuarioFiltersQuery() {
   const params = new URLSearchParams();
   if (state.buscaUsuarios) params.set('q', state.buscaUsuarios);
@@ -468,7 +498,7 @@ async function carregarEmpresas() {
 async function refreshAll() {
   try {
     setBusy(true);
-    const tasks = [carregarStats(), carregarUsuarios(), carregarProvas(), carregarEstrutura()];
+    const tasks = [carregarStats(), carregarUsuarios(), carregarProvas(), carregarEstrutura(), carregarAtividadeRecente()];
 
     if (state.me?.role === 'formulavest_master') {
       tasks.push(carregarMasterStats(), carregarEmpresas());
@@ -621,7 +651,7 @@ function renderUsuarios() {
           <span class="badge ${usuario.role || 'aluno'}">${formatRole(usuario.role)}</span>
           ${isBanned ? '<span class="badge warn">Banido</span>' : '<span class="badge">Ativo</span>'}
           ${canEditUser(usuario) ? `<button class="btn btn-secondary btn-small" type="button" data-edit-user="${usuario.id}">Editar</button>` : ''}
-          <button class="btn btn-danger btn-small" type="button" data-banir="${usuario.id}">${isBanned ? 'Desbanir' : 'Banir'}</button>
+          <button class="btn btn-danger btn-small" type="button" data-banir="${usuario.id}" data-banned="${isBanned}">${isBanned ? 'Desbanir' : 'Banir'}</button>
           <button class="btn btn-danger btn-small" type="button" data-excluir="${usuario.id}">Excluir</button>
         </div>
       </article>
@@ -912,7 +942,8 @@ async function removerSalaAtribuida(payload) {
   }
 }
 
-async function banirUsuario(id) {
+async function banirUsuario(id, isBanned) {
+  if (!isBanned && !window.confirm('Banir este usuário? Ele perderá acesso até ser reativado.')) return;
   try {
     await request(`/admin/usuario/${id}/banir`, { method: 'PUT' });
     await carregarUsuarios();
@@ -1653,7 +1684,7 @@ function bindEvents() {
     }
     if (removeAssignment) return removerSalaAtribuida(removeAssignment);
     if (editUser) renderUserEditor(editUser);
-    if (banirId) banirUsuario(banirId);
+    if (banirId) banirUsuario(banirId, target.dataset.banned === 'true');
     if (excluirId) excluirUsuario(excluirId);
     if (editEscola) renderNameEditor('escola', editEscola);
     if (editPeriodo) renderNameEditor('periodo', editPeriodo);

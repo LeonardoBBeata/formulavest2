@@ -8,32 +8,13 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="site-theme.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/vendor/chart.umd.js"></script>
   <script src="study-tracker.js" defer></script>
   <script src="exam-validation.js" defer></script>
   <script src="study-progress.js" defer></script>
   <script src="lesson-quizzes.js" defer></script>
   <script src="script.js" defer></script>
 
-  <style>
-    /* bolinha perfil */
-    .profile-circle {
-      position: fixed;
-      top: 15px;
-      right: 15px;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: #2ecc71;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      color: white;
-      z-index: 999;
-    }
-  </style>
 </head>
 
 <body>
@@ -51,11 +32,6 @@
   </div>
 </div>
 
-<!-- PERFIL BUTTON -->
-<a class="profile-circle" href="/perfil.html" aria-label="Abrir perfil">
-  👤
-</a>
-
 <!-- TIMER -->
 <div id="timer-bar" style="display:none;">
   ⏱ Tempo restante: <span id="timer">00:00:00</span>
@@ -65,96 +41,88 @@
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand-block">
+    <a class="brand-block" href="/index.html" aria-label="FórmulaVest, início">
       <img class="brand-mark" src="/logo-mark.svg" alt="" width="46" height="46">
       <div>
         <h2>FórmulaVest</h2>
-        <p>Plataforma de estudos</p>
+        <p>Seu espaço de estudos</p>
       </div>
-    </div>
+    </a>
 
-    <button id="theme-toggle" class="theme-toggle" type="button">🌙 Escuro</button>
+    <button id="theme-toggle" class="theme-toggle" type="button"><span aria-hidden="true">◐</span> Tema escuro</button>
 
-    <ul>
-      <li data-section="inicio" class="active">🏠 Início</li>
-      <li data-section="licoes">📚 Lições</li>
-      <li data-section="enem">🧠 Simulado ENEM</li>
-      <li data-section="provao">📘 Provão Paulista</li>
-      <li data-section="personalizadas">🎯 Provas personalizadas</li>
-      <li data-section="conquistas">🎖️ Conquistas</li>
-      <li data-section="estatisticas">📊 Estatísticas</li>
-      <li data-section="ranking">🏆 Ranking</li>
-      <li data-section="configuracoes">⚙️ Configurações</li>
-      <li data-section="redacao">✍️ Redação</li>
-      <li id="link-professor" class="hidden"><a href="/professor.html" style="color: inherit; text-decoration: none; display: block;">🎓 Tela do professor</a></li>
+    <ul class="app-navigation">
+      <li class="nav-label">Visão geral</li>
+      <li data-section="inicio" class="active"><span class="nav-glyph" aria-hidden="true">⌂</span> Início</li>
+      <li class="nav-label">Estudar</li>
+      <li data-section="licoes"><span class="nav-glyph" aria-hidden="true">↗</span> Lições</li>
+      <li data-section="enem"><span class="nav-glyph" aria-hidden="true">01</span> Simulado ENEM</li>
+      <li data-section="provao"><span class="nav-glyph" aria-hidden="true">02</span> Provão Paulista</li>
+      <li data-section="personalizadas"><span class="nav-glyph" aria-hidden="true">＋</span> Provas personalizadas</li>
+      <li data-section="redacao"><span class="nav-glyph" aria-hidden="true">Aa</span> Redação</li>
+      <li class="nav-label">Acompanhar</li>
+      <li data-section="estatisticas"><span class="nav-glyph" aria-hidden="true">⌁</span> Estatísticas</li>
+      <li data-section="conquistas"><span class="nav-glyph" aria-hidden="true">✳</span> Conquistas</li>
+      <li data-section="ranking"><span class="nav-glyph" aria-hidden="true">↗</span> Ranking</li>
+      <li class="nav-label">Conta</li>
+      <li data-section="configuracoes"><span class="nav-glyph" aria-hidden="true">⚙</span> Preferências</li>
+      <li id="link-professor" class="hidden"><a href="/professor.html"><span class="nav-glyph" aria-hidden="true">P</span> Painel do professor</a></li>
     </ul>
 
-    <div class="sidebar-card">
-      <p>Seu estudo, organizado.</p>
-      <small>Mantenha foco, acompanhe evolução e conquiste metas todos os dias.</small>
+    <div class="sidebar-bottom">
+      <div class="sidebar-card"><span class="sidebar-card-mark" aria-hidden="true">✦</span><p>Um pouco todo dia.</p><small>Constância também é progresso.</small></div>
+      <button id="logout-btn" class="sidebar-logout" type="button"><span aria-hidden="true">↪</span> Sair da conta</button>
     </div>
-
-    <button id="logout-btn">Sair</button>
   </aside>
 
   <!-- MAIN -->
   <main class="main-content">
     <div class="topbar">
       <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Alternar menu lateral" aria-expanded="true">☰</button>
-      <div class="topbar-pill">Seu espaço de estudo em dia</div>
+      <div class="topbar-context"><span class="topbar-kicker">FÓRMULAVEST</span><span>Seu espaço de estudo</span></div>
+      <a class="profile-circle" href="/perfil.html" aria-label="Abrir perfil"><span class="profile-avatar" aria-hidden="true">FV</span><span class="profile-label">Meu perfil</span><span class="profile-chevron" aria-hidden="true">⌄</span></a>
     </div>
 
     <section id="inicio" class="section">
-      <section class="hero-card card">
+      <section class="hero-card card dashboard-hero">
         <div class="hero-content">
-          <p class="eyebrow">Plataforma de estudos inteligente</p>
-          <h1>Pratique com foco, acompanhe sua evolução e conquiste sua aprovação.</h1>
-          <p>Organize sua rotina com simulados, metas diárias e um painel de progresso feito para estudar melhor.</p>
-          <div class="hero-actions">
-            <button id="iniciar-foco-btn" type="button">⏱ Iniciar foco 25 min</button>
+          <p class="eyebrow">Seu plano de hoje</p>
+          <h1>Um passo de cada vez.<br><em>Você chega lá.</em></h1>
+          <p>Escolha uma tarefa, reserve um tempo para ela e siga no seu ritmo.</p>
+          <div class="hero-actions focus-actions">
+            <button id="iniciar-foco-btn" type="button"><span aria-hidden="true">▶</span> Começar foco</button>
             <button id="pausar-foco-btn" class="ghost-btn" type="button" disabled>Pausar</button>
-            <button id="reset-foco-btn" class="ghost-btn" type="button">Reiniciar foco</button>
-            <button id="adicionar-meta-btn" class="ghost-btn">+ Adicionar meta</button>
-            <button id="entrar-codigo-btn" class="ghost-btn">Entrar com código</button>
+            <button id="reset-foco-btn" class="ghost-btn" type="button">Reiniciar</button>
+            <button id="adicionar-meta-btn" class="text-action" type="button">+ Nova meta</button>
+            <button id="entrar-codigo-btn" class="text-action" type="button">Tenho um código</button>
           </div>
           <p id="focus-status" class="feature-status" role="status" aria-live="polite"></p>
         </div>
 
-        <div class="hero-stats">
-          <div class="mini-card">
-            <span id="hero-streak">0 dias</span>
-            <small>Streak de estudo</small>
+        <aside class="focus-summary" aria-label="Resumo da rotina">
+          <div class="focus-clock-label"><span class="live-dot"></span> Sessão de foco</div>
+          <div id="focus-timer" class="focus-clock">25:00</div>
+          <p>25 minutos para avançar no que importa.</p>
+          <div class="focus-summary-divider"></div>
+          <div class="hero-stats">
+            <div class="mini-card"><span id="hero-streak">0 dias</span><small>Ritmo atual</small></div>
+            <div class="mini-card"><span id="hero-meta">0/3</span><small>Metas do dia</small></div>
           </div>
-          <div class="mini-card">
-            <span id="hero-meta">0/3</span>
-            <small>Metas concluídas</small>
-          </div>
-          <div class="mini-card">
-            <span id="hero-dica">Mantenha o ritmo</span>
-            <small>Dica do dia</small>
-          </div>
-          <div class="mini-card focus-card">
-            <span id="focus-timer">25:00</span>
-            <small>Modo foco</small>
-          </div>
-        </div>
+          <div class="daily-tip"><span>DICA DO DIA</span><strong id="hero-dica">Mantenha o ritmo</strong></div>
+        </aside>
       </section>
 
-      <section class="study-grid">
-        <div class="card plan-card">
-          <div class="section-title">
-            <h3>Plano do dia</h3>
-            <span class="pill" id="plano-dia-data">Hoje</span>
-          </div>
+      <div class="home-section-heading"><div><p class="eyebrow">Organize e avance</p><h2>Seu dia de estudos</h2></div><span id="plano-dia-data" class="date-chip">Hoje</span></div>
+
+      <section class="study-grid home-primary-grid">
+        <div class="card plan-card home-plan-card">
+          <div class="section-title"><div><p class="eyebrow">FOCO DO DIA</p><h3>Plano de estudos</h3></div></div>
           <form id="plano-dia-form" class="study-entry-form">
             <input id="plano-dia-input" type="text" maxlength="120" placeholder="Adicionar atividade ao plano" aria-label="Nova atividade para o plano de hoje" required>
             <button type="submit">Adicionar</button>
           </form>
           <ul id="plano-dia-list" class="plan-list"></ul>
-          <div class="section-title goals-title">
-            <h4>Metas de hoje</h4>
-            <span class="pill" id="metas-resumo">0/0</span>
-          </div>
+          <div class="section-title goals-title"><div><h4>Metas de hoje</h4><p>Pequenos objetivos, progresso real.</p></div><span class="pill" id="metas-resumo">0/0</span></div>
           <form id="meta-form" class="study-entry-form">
             <input id="meta-input" type="text" maxlength="100" placeholder="Adicionar uma meta" aria-label="Nova meta para hoje" required>
             <button type="submit">Adicionar</button>
@@ -162,32 +130,28 @@
           <ul id="metas-list" class="plan-list goals-list"></ul>
         </div>
 
-        <div class="card">
-          <div class="section-title">
-            <h3>Entrar com código</h3>
-            <span class="pill">Acesse provas do professor</span>
+        <div class="home-side-stack">
+          <div class="card code-card">
+            <div class="section-title"><div><p class="eyebrow">PROVA DA TURMA</p><h3>Acessar uma prova</h3></div></div>
+            <p>Digite o código enviado pelo seu professor.</p>
+            <div class="code-entry-row">
+              <input id="codigo-prova-mini" placeholder="Ex.: FV2025" aria-label="Código da prova" />
+              <button id="codigo-entrar-mini-btn" class="btn" type="button">Acessar</button>
+            </div>
+            <div id="codigo-mini-status" class="code-status" role="status" aria-live="polite"></div>
           </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input id="codigo-prova-mini" placeholder="Código da prova" />
-            <button id="codigo-entrar-mini-btn" class="btn">Entrar</button>
-          </div>
-          <div id="codigo-mini-status" style="margin-top:8px;color:#666;font-size:0.9rem;"></div>
-        </div>
 
-        <div class="card insight-card">
-          <div class="section-title">
-            <h3>Resumo rápido</h3>
-            <span class="pill">Sua evolução</span>
+          <div class="card insight-card">
+            <div class="section-title"><div><p class="eyebrow">EM POUCAS PALAVRAS</p><h3>Seu progresso</h3></div></div>
+            <div id="resumo-hoje" class="insight-list"></div>
           </div>
-          <div id="resumo-hoje" class="insight-list"></div>
         </div>
       </section>
 
       <section class="study-grid secondary-grid">
         <div class="card">
           <div class="section-title">
-            <h3>Trilha de estudo</h3>
-            <span class="pill">Progresso por área</span>
+            <div><p class="eyebrow">POR MATÉRIA</p><h3>Sua trilha de estudos</h3></div>
           </div>
           <div class="progress-list">
             <div class="progress-item">
@@ -208,8 +172,7 @@
 
         <div class="card">
           <div class="section-title">
-            <h3>Acompanhamento semanal</h3>
-            <span class="pill">Consistência</span>
+            <div><p class="eyebrow">CONSTÂNCIA</p><h3>Ritmo da semana</h3></div>
           </div>
           <div class="weekly-card">
             <p id="weekly-tip">Sua semana está em andamento. Continue com pequenas sessões diárias.</p>
@@ -225,7 +188,7 @@
     <section id="licoes" class="section hidden">
       <div class="lessons-heading">
         <p class="eyebrow">Aprenda no seu ritmo</p>
-        <h1>📚 Lições</h1>
+        <h1>Lições</h1>
         <p>Revisões rápidas com conceitos essenciais e exemplos para cada matéria.</p>
       </div>
 
@@ -416,7 +379,8 @@
 
     <!-- ENEM -->
     <section id="enem" class="section hidden">
-      <h1>📘 Simulado ENEM</h1>
+      <p class="eyebrow">PRÁTICA E PREPARAÇÃO</p>
+      <h1>Simulado ENEM</h1>
 
       <div class="card">
         <p style="margin:0 0 12px; color:#5b6475; font-size:14px;">ENEM: 90 questões em 9 blocos de 10</p>
@@ -432,7 +396,8 @@
 
     <!-- PROVÃO -->
     <section id="provao" class="section hidden">
-      <h1>📗 Provão Paulista</h1>
+      <p class="eyebrow">PRÁTICA E PREPARAÇÃO</p>
+      <h1>Provão Paulista</h1>
 
       <div class="card">
         <p style="margin:0 0 12px; color:#5b6475; font-size:14px;">Provão Paulista: 90 questões em 9 blocos de 10</p>
@@ -448,7 +413,8 @@
 
     <!-- PROVAS PERSONALIZADAS -->
     <section id="personalizadas" class="section hidden">
-      <h1>🎯 Provas personalizadas</h1>
+      <p class="eyebrow">PRÁTICA DO SEU JEITO</p>
+      <h1>Provas personalizadas</h1>
       <div class="card">
         <div class="section-title">
           <h3>Criar prova sob medida</h3>
@@ -478,7 +444,8 @@
 
     <!-- ESTATÍSTICAS -->
     <section id="estatisticas" class="section hidden">
-      <h1>📊 Estatísticas</h1>
+      <p class="eyebrow">SEU CAMINHO EM DADOS</p>
+      <h1>Estatísticas</h1>
 
       <section class="stats-panel card">
         <div class="stats-header">
@@ -530,13 +497,15 @@
 
     <!-- CONQUISTAS -->
     <section id="conquistas" class="section hidden">
-      <h1>🎖️ Conquistas</h1>
+      <p class="eyebrow">CADA PASSO CONTA</p>
+      <h1>Conquistas</h1>
       <div id="conquistas-container"></div>
     </section>
 
     <!-- RANKING -->
     <section id="ranking" class="section hidden">
-      <h1>🏆 Ranking</h1>
+      <p class="eyebrow">UMA JORNADA COMPARTILHADA</p>
+      <h1>Ranking</h1>
 
       <div id="top3"></div>
       <div id="ranking-list"></div>
@@ -544,14 +513,17 @@
 
     <!-- REDAÇÃO -->
     <section id="redacao" class="section hidden">
-      <h1>✍️ Redação ENEM</h1>
-
-      <input id="tema-redacao" placeholder="Tema">
-      <textarea id="texto-redacao" placeholder="Sua redação..."></textarea>
-
-      <button id="enviar-redacao">Corrigir redação</button>
-
-      <div id="feedback-redacao"></div>
+      <p class="eyebrow">ESCREVA, REVISE, AVANCE</p>
+      <h1>Redação ENEM</h1>
+      <p class="section-intro">Desenvolva sua ideia e receba uma análise para orientar a próxima versão.</p>
+      <div class="card essay-card">
+        <label for="tema-redacao">Tema da redação</label>
+        <input id="tema-redacao" placeholder="Escreva o tema proposto">
+        <label for="texto-redacao">Seu texto</label>
+        <textarea id="texto-redacao" placeholder="Comece a escrever sua redação..."></textarea>
+        <button id="enviar-redacao">Corrigir redação</button>
+        <div id="feedback-redacao"></div>
+      </div>
     </section>
 
     <section id="configuracoes" class="section hidden" aria-labelledby="configuracoes-title">
